@@ -37,7 +37,7 @@ It also compares the product code (UIN) in the letter with the one printed on th
 
 Free Streamlit apps go to sleep after some days without visitors. Anyone who opens the link can wake it with one click, but open it yourself every day or two while it's being reviewed.
 
-If `gemini-3.6-flash` isn't available on your key, the tool falls back to `gemini-3.5-flash-lite` and then `gemini-flash-latest` on its own. You can also change `GEMINI_MODEL` in the secrets.
+If `gemini-3.6-flash` isn't available on your key, the tool falls back to `gemini-3.5-flash-lite` and then `gemini-2.5-flash` on its own. You can also change `GEMINI_MODEL` in the secrets.
 
 ## Run it on your laptop
 
@@ -61,3 +61,12 @@ streamlit run app.py
 - It reads the latest public policy wording. An older policy can have slightly different terms, so the answer says which document it used.
 - It can't see the proposal form, the policy schedule or medical records, so it says when one of those decides the case.
 - It gives general information, not legal advice, and never recommends a plan.
+
+## How the verdict is kept honest
+
+- Dates are worked out in plain Python (rules.py), never by the AI.
+- The tool checks both waiting periods a policy can apply: the pre-existing disease wait and the wait for the policy's list of specified illnesses. Each gets its own line in "Your dates".
+- engine.rule_problems compares the AI's verdict with those dates. If months of cover are below a waiting period that applies, the tool will never say the wait was served. If the insurer calls an illness pre-existing but the letter shows no diagnosis or treatment before the policy, the verdict must be "can't tell yet", and the message asks the insurer for its evidence.
+- If the AI still breaks a date rule after one correction, engine.make_safe replaces its verdict with "can't tell yet" at low confidence and drops the drafted message.
+- engine.apply_caps lowers confidence when the outcome rests on medical records the letter doesn't show.
+- Every quote is matched word for word against the policy PDF, and the page number comes from the PDF.

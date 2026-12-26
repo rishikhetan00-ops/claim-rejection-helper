@@ -28,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(HERE, "plans.json"), encoding="utf-8") as f:
     PLANS = json.load(f)
 
-FALLBACK_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"]
+FALLBACK_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]
 BROWSER_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                   "(KHTML, like Gecko) Chrome/131.0 Safari/537.36",
@@ -66,7 +66,7 @@ class Brain:
             config = types.GenerateContentConfig(temperature=0, tools=[types.Tool(url_context=types.UrlContext())])
         else:
             config = types.GenerateContentConfig(temperature=0, response_mime_type="application/json")
-        last_error = None
+        last_error, errors = None, []
         for model in self.models:
             for attempt in range(2):
                 try:
@@ -74,14 +74,17 @@ class Brain:
                     return json.loads(clean_json(reply.text))
                 except Exception as err:
                     last_error = err
+                    errors.append(err)
                     text = str(err)
                     if "API key" in text or "API_KEY" in text or "PERMISSION_DENIED" in text:
                         raise RuntimeError("The AI key was refused. Check GEMINI_API_KEY in the app's secrets.")
                     if attempt == 0 and any(c in text for c in ("429", "503", "RESOURCE_EXHAUSTED", "UNAVAILABLE")):
-                        time.sleep(8)  # busy or rate limited: wait a moment and try the same model once more
+                        time.sleep(15)  # busy or rate limited: wait a moment and try the same model once more
                         continue
                     break  # model missing or a bad answer: try the next model
-        raise RuntimeError(f"The AI service didn't answer: {last_error}")
+        if any(c in str(e) for e in errors for c in ("429", "RESOURCE_EXHAUSTED")):
+            raise RuntimeError("The free AI service is busy or has hit its limit for the moment. Please try again in a minute")
+        raise RuntimeError(f"The AI service didn't answer: {errors[0] if errors else last_error}")
 
 
 def clean_json(text):
