@@ -491,6 +491,11 @@ def run(api_key, model, letter_text=None, letter_file=None, letter_mime=None,
         facts["first_policy_start"] = extra["first_policy_start"]
     if extra.get("customer_name") and not facts.get("customer_name"):
         facts["customer_name"] = extra["customer_name"]
+    letter = (letter_text or "").lower()
+    if re.search(r"sum insured[^\n]{0,40}unchanged", letter):
+        facts["sum_insured_increased"] = False
+    if re.search(r"(insurance|cover) before this[\s\S]{0,30}\bnone\b", letter):
+        facts["prior_continuous_cover_months"] = 0
 
     progress(f"Finding the policy wording for {facts.get('plan_name') or 'your plan'}")
     candidates, plan = find_wording(facts, policy_url)
