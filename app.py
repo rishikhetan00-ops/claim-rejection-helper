@@ -101,7 +101,7 @@ if result:
         verdict = result.get("verdict")
         box = {"unfair": st.success, "fair": st.info, "unclear": st.warning}.get(verdict, st.info)
         box(f"**{engine.VERDICT_LABEL.get(verdict, verdict)}**\n\n{result.get('headline', '')}")
-        if verdict == "unclear":
+        if verdict == "unclear" and not (result.get("facts") or {}).get("first_policy_start"):
             st.info("If you know the date your first policy started, or you find a link to your policy wording, "
                     "add it in the optional section above and press Check my letter again.")
         text = engine.as_markdown(result)
