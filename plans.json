@@ -3,175 +3,481 @@
   "plans": [
     {
       "id": "hdfc-ergo-optima-secure",
-      "names": ["optima secure", "my optima secure", "my:optima secure"],
+      "names": [
+        "optima secure",
+        "my optima secure",
+        "my:optima secure"
+      ],
       "insurer": "HDFC ERGO General Insurance",
       "wording": [
-        {"url": "https://www.hdfcergo.com/docs/default-source/downloads/policy-wordings/health/optima-secure-revision-pw.pdf", "official": true},
-        {"url": "https://healthstatic.policybazaar.com/health-insurance/Insurer_Document/HDFC/optima-secure-revision-pw (1).pdf", "official": false}
+        {
+          "url": "https://www.hdfcergo.com/docs/default-source/downloads/policy-wordings/health/optima-secure-revision-pw.pdf",
+          "official": true
+        },
+        {
+          "url": "https://healthstatic.policybazaar.com/health-insurance/Insurer_Document/HDFC/optima-secure-revision-pw (1).pdf",
+          "official": false
+        }
       ],
-      "notes": "Moratorium is clause D.1.6 (60 months, including portability and migration). Disclosure is D.1.1. Pre-existing disease exclusion is C.1.a (Excl01), 36 months unless the schedule says 24 or 12. First complaint goes to grievance@hdfcergo.com, then cgo@hdfcergo.com if there is no reply in 15 days."
+      "notes": "Moratorium is clause D.1.6 (60 months, including portability and migration). Disclosure is D.1.1. Pre-existing disease exclusion is C.1.a (Excl01), 36 months unless the schedule says 24 or 12. First complaint goes to grievance@hdfcergo.com, then cgo@hdfcergo.com if there is no reply in 15 days.",
+      "wait_options": [
+        {
+          "clause": "C.1.a",
+          "text": "a shorter pre-existing disease wait (24 or 12 months instead of 36) printed on your policy schedule",
+          "affects": "ped"
+        }
+      ]
     },
     {
       "id": "hdfc-ergo-optima-restore",
-      "names": ["optima restore"],
+      "names": [
+        "optima restore"
+      ],
       "insurer": "HDFC ERGO General Insurance",
       "wording": [
-        {"url": "https://algatesinsurance.in/resources/policy-documents/hdfc-ergo/optima-restore-policy-wordings.pdf", "official": false}
+        {
+          "url": "https://algatesinsurance.in/resources/policy-documents/hdfc-ergo/optima-restore-policy-wordings.pdf",
+          "official": false
+        }
       ],
       "notes": ""
     },
     {
       "id": "care-supreme",
-      "names": ["care supreme"],
+      "names": [
+        "care supreme"
+      ],
       "insurer": "Care Health Insurance",
       "wording": [
-        {"url": "https://cms.careinsurance.com/cms/public/uploads/download_center/care-supreme---policy-terms-&-conditions-(effective-from-29-april-2026).pdf", "official": true},
-        {"url": "https://juhdcjswjkxmgqqbhdal.supabase.co/storage/v1/object/public/product-documents/care-health/care-supreme/policy.pdf", "official": false}
+        {
+          "url": "https://cms.careinsurance.com/cms/public/uploads/download_center/care-supreme---policy-terms-&-conditions-(effective-from-29-april-2026).pdf",
+          "official": true
+        },
+        {
+          "url": "https://juhdcjswjkxmgqqbhdal.supabase.co/storage/v1/object/public/product-documents/care-health/care-supreme/policy.pdf",
+          "official": false
+        }
       ],
-      "notes": "Pre-existing disease exclusion is 4.1(a)(i) (Excl01), 36 months from the first policy with the insurer, direct complications included, ported cover counts. Optional covers 3.2.3 (PED Wait Period Modification) and 3.2.5 (Instant Cover, which waives the PED wait for diabetes, hypertension, hyperlipidemia and asthma from day 31) can change the answer, so ask the customer to check the policy schedule. Moratorium is 5.12. Older versions of this wording had a 48-month PED wait."
+      "notes": "Pre-existing disease exclusion is 4.1(a)(i) (Excl01), 36 months from the first policy with the insurer, direct complications included, ported cover counts. Optional covers 3.2.3 (PED Wait Period Modification) and 3.2.5 (Instant Cover, which waives the PED wait for diabetes, hypertension, hyperlipidemia and asthma from day 31) can change the answer, so ask the customer to check the policy schedule. Moratorium is 5.12. Older versions of this wording had a 48-month PED wait.",
+      "wait_options": [
+        {
+          "clause": "3.2.5",
+          "text": "Instant Cover (clause 3.2.5), which covers diabetes, high blood pressure, high cholesterol and asthma from day 31",
+          "affects": "ped"
+        },
+        {
+          "clause": "3.2.3",
+          "text": "PED Wait Period Modification (clause 3.2.3), which shortens the pre-existing disease wait to the period on your schedule",
+          "affects": "ped"
+        }
+      ]
     },
     {
       "id": "niva-bupa-reassure-2",
-      "names": ["reassure 2.0", "reassure 2", "re assure 2.0"],
+      "names": [
+        "reassure 2.0",
+        "reassure 2",
+        "re assure 2.0"
+      ],
       "insurer": "Niva Bupa Health Insurance",
       "wording": [
-        {"url": "https://transactions.nivabupa.com/pages/doc/policy_wording/ReAssure-2.0-Policy-Wording.pdf", "official": true},
-        {"url": "https://transaction.nivabupa.com/pages/doc/policy_wording/ReAssure-2.0-Policy-Wording.pdf", "official": true}
+        {
+          "url": "https://transactions.nivabupa.com/pages/doc/policy_wording/ReAssure-2.0-Policy-Wording.pdf",
+          "official": true
+        },
+        {
+          "url": "https://transaction.nivabupa.com/pages/doc/policy_wording/ReAssure-2.0-Policy-Wording.pdf",
+          "official": true
+        }
       ],
-      "notes": "Specified disease waiting period is 5.1.2 (Excl02), 24 months from the first policy, and hernia is item (f)(vi). 5.1.2(d) says the wait applies even if the illness started after the policy was bought. 5.1.2(a): accidents are covered from day 1. 5.1.2(e): ported cover reduces the wait. Clause 4.20 changes only the PED wait, not this one. PED is 5.1.1 (Excl01), 36 months. Moratorium is 6.1.10."
+      "notes": "Specified disease waiting period is 5.1.2 (Excl02), 24 months from the first policy, and hernia is item (f)(vi). 5.1.2(d) says the wait applies even if the illness started after the policy was bought. 5.1.2(a): accidents are covered from day 1. 5.1.2(e): ported cover reduces the wait. Clause 4.20 changes only the PED wait, not this one. PED is 5.1.1 (Excl01), 36 months. Moratorium is 6.1.10.",
+      "wait_options": [
+        {
+          "clause": "4.20",
+          "text": "the optional cover in clause 4.20 that changes the pre-existing disease wait",
+          "affects": "ped"
+        }
+      ]
     },
     {
       "id": "niva-bupa-reassure-3",
-      "names": ["reassure 3.0", "reassure 3"],
+      "names": [
+        "reassure 3.0",
+        "reassure 3"
+      ],
       "insurer": "Niva Bupa Health Insurance",
       "wording": [
-        {"url": "https://transactions.nivabupa.com/pages/doc/policy_wording/ReAssure30_Policy_Wordings.pdf", "official": true},
-        {"url": "https://transaction.nivabupa.com/pages/doc/policy_wording/ReAssure30_Policy_Wordings.pdf", "official": true}
+        {
+          "url": "https://transactions.nivabupa.com/pages/doc/policy_wording/ReAssure30_Policy_Wordings.pdf",
+          "official": true
+        },
+        {
+          "url": "https://transaction.nivabupa.com/pages/doc/policy_wording/ReAssure30_Policy_Wordings.pdf",
+          "official": true
+        }
       ],
       "notes": ""
     },
     {
       "id": "niva-bupa-reassure",
-      "names": ["reassure"],
+      "names": [
+        "reassure"
+      ],
       "insurer": "Niva Bupa Health Insurance",
       "wording": [
-        {"url": "https://transactions.nivabupa.com/pages/doc/policy_wording/ReAssure-Policy-Wording.pdf", "official": true}
+        {
+          "url": "https://transactions.nivabupa.com/pages/doc/policy_wording/ReAssure-Policy-Wording.pdf",
+          "official": true
+        }
       ],
       "notes": "This is the first ReAssure. If the letter says 2.0 or 3.0, use those entries."
     },
     {
       "id": "niva-bupa-health-companion",
-      "names": ["health companion"],
+      "names": [
+        "health companion"
+      ],
       "insurer": "Niva Bupa Health Insurance",
       "wording": [
-        {"url": "https://transaction.nivabupa.com/pages/doc/policy_wording/Health-Companion-Variant2022-PolicyWording.pdf", "official": true},
-        {"url": "https://transaction.nivabupa.com/pages/doc/policy_wording/Health-Companion_Variant-1-2-3-EFF_Policy-Wording.pdf", "official": true}
+        {
+          "url": "https://transaction.nivabupa.com/pages/doc/policy_wording/Health-Companion-Variant2022-PolicyWording.pdf",
+          "official": true
+        },
+        {
+          "url": "https://transaction.nivabupa.com/pages/doc/policy_wording/Health-Companion_Variant-1-2-3-EFF_Policy-Wording.pdf",
+          "official": true
+        }
       ],
       "notes": "Two versions exist (Variant 2022 and Variants 1, 2, 3). Check which one matches the customer's UIN."
     },
     {
       "id": "star-comprehensive",
-      "names": ["star comprehensive", "comprehensive insurance policy"],
+      "names": [
+        "star comprehensive",
+        "comprehensive insurance policy"
+      ],
       "insurer": "Star Health and Allied Insurance",
       "wording": [
-        {"url": "https://web.starhealth.in/sites/default/files/policy-clauses/star-comprehensive-policy-clause-v2.pdf", "official": true},
-        {"url": "https://juhdcjswjkxmgqqbhdal.supabase.co/storage/v1/object/public/product-documents/star-health/star-comprehensive/policy.pdf", "official": false}
+        {
+          "url": "https://web.starhealth.in/sites/default/files/policy-clauses/star-comprehensive-policy-clause-v2.pdf",
+          "official": true
+        },
+        {
+          "url": "https://juhdcjswjkxmgqqbhdal.supabase.co/storage/v1/object/public/product-documents/star-health/star-comprehensive/policy.pdf",
+          "official": false
+        }
       ],
       "notes": ""
     },
     {
       "id": "star-family-health-optima",
-      "names": ["family health optima", "star family health optima"],
+      "names": [
+        "family health optima",
+        "star family health optima"
+      ],
       "insurer": "Star Health and Allied Insurance",
       "wording": [
-        {"url": "https://juhdcjswjkxmgqqbhdal.supabase.co/storage/v1/object/public/product-documents/star-health/family-health-optima/policy.pdf", "official": false}
+        {
+          "url": "https://juhdcjswjkxmgqqbhdal.supabase.co/storage/v1/object/public/product-documents/star-health/family-health-optima/policy.pdf",
+          "official": false
+        }
       ],
       "notes": ""
     },
     {
       "id": "icici-lombard-elevate",
-      "names": ["elevate", "icici lombard elevate"],
+      "names": [
+        "elevate",
+        "icici lombard elevate"
+      ],
       "insurer": "ICICI Lombard General Insurance",
       "wording": [
-        {"url": "https://www.icicilombard.com/docs/default-source/default-document-library/revised-elevate-policy-wording---rev---4.pdf", "official": true},
-        {"url": "https://www.icicilombard.com/docs/default-source/apps/elevateapp/assets/pdf/elevate-policy-wordings.pdf", "official": true}
+        {
+          "url": "https://www.icicilombard.com/docs/default-source/default-document-library/revised-elevate-policy-wording---rev---4.pdf",
+          "official": true
+        },
+        {
+          "url": "https://www.icicilombard.com/docs/default-source/apps/elevateapp/assets/pdf/elevate-policy-wordings.pdf",
+          "official": true
+        }
       ],
       "notes": ""
     },
     {
       "id": "abhi-activ-one",
-      "names": ["activ one", "active one"],
+      "names": [
+        "activ one",
+        "active one"
+      ],
       "insurer": "Aditya Birla Health Insurance",
       "wording": [
-        {"url": "https://www.adityabirlacapital.com/healthinsurance/assets/pdf/active-one/product-information/policy-document.pdf", "official": true},
-        {"url": "https://www.adityabirlacapital.com/healthinsurance/assets/pdf/active-one/MAX/product-information/policy-document.pdf", "official": true}
+        {
+          "url": "https://www.adityabirlacapital.com/healthinsurance/assets/pdf/active-one/product-information/policy-document.pdf",
+          "official": true
+        },
+        {
+          "url": "https://www.adityabirlacapital.com/healthinsurance/assets/pdf/active-one/MAX/product-information/policy-document.pdf",
+          "official": true
+        }
       ],
       "notes": ""
     },
     {
       "id": "bajaj-health-guard",
-      "names": ["health guard"],
+      "names": [
+        "health guard"
+      ],
       "insurer": "Bajaj General Insurance (formerly Bajaj Allianz)",
       "wording": [
-        {"url": "https://bajajallianz.com/download-documents/health-insurance/Health-PW/Health-Guard_PW.pdf", "official": true},
-        {"url": "https://www.bajajgeneralinsurance.com/download-documents/health-insurance/health-guard-individual-policy/HG_Gold_Policy_Wording_&_CIS.pdf", "official": true}
+        {
+          "url": "https://bajajallianz.com/download-documents/health-insurance/Health-PW/Health-Guard_PW.pdf",
+          "official": true
+        },
+        {
+          "url": "https://www.bajajgeneralinsurance.com/download-documents/health-insurance/health-guard-individual-policy/HG_Gold_Policy_Wording_&_CIS.pdf",
+          "official": true
+        }
       ],
       "notes": ""
     },
     {
       "id": "tata-aig-medicare-premier",
-      "names": ["medicare premier"],
+      "names": [
+        "medicare premier"
+      ],
       "insurer": "Tata AIG General Insurance",
       "wording": [
-        {"url": "https://www.tataaig.com/s3/tata_aig_medicare_premier_policy_wordings_781aa2fd94.pdf", "official": true}
+        {
+          "url": "https://www.tataaig.com/s3/tata_aig_medicare_premier_policy_wordings_781aa2fd94.pdf",
+          "official": true
+        }
       ],
       "notes": ""
     },
     {
       "id": "tata-aig-medicare",
-      "names": ["medicare"],
+      "names": [
+        "medicare"
+      ],
       "insurer": "Tata AIG General Insurance",
       "wording": [
-        {"url": "https://www.tataaig.com/s3/tata_aig_medicare_policy_wordings_a9aaf64d8b.pdf", "official": true}
+        {
+          "url": "https://www.tataaig.com/s3/tata_aig_medicare_policy_wordings_a9aaf64d8b.pdf",
+          "official": true
+        }
       ],
       "notes": "If the letter says Medicare Premier or Medicare Select, this is the wrong document."
     }
   ],
   "_grievance_readme": "Grievance emails, matched against the name of the company that wrote the letter. All but HDFC ERGO are the Grievance Redressal Officer addresses listed by the Council for Insurance Ombudsmen at cioins.co.in/GRONonLife (checked 24 Dec 2026).",
   "grievance": [
-    {"match": ["hdfc ergo"], "email": "grievance@hdfcergo.com", "source": "HDFC ERGO policy wording, Redressal of Grievance clause"},
-    {"match": ["care health"], "email": "chilegal@careinsurance.com", "source": "cioins.co.in"},
-    {"match": ["star health"], "email": "gro@starhealth.in", "source": "cioins.co.in"},
-    {"match": ["niva bupa", "max bupa"], "email": "gro@nivabupa.com", "source": "cioins.co.in"},
-    {"match": ["icici lombard"], "email": "gro@icicilombard.com", "source": "cioins.co.in"},
-    {"match": ["aditya birla health"], "email": "gro.healthinsurance@adityabirlacapital.com", "source": "cioins.co.in"},
-    {"match": ["bajaj"], "email": "ggro@bajajgeneral.com", "source": "cioins.co.in"},
-    {"match": ["tata aig"], "email": "gro@tataaig.com", "source": "cioins.co.in"},
-    {"match": ["manipalcigna", "manipal cigna"], "email": "gro@manipalcigna.com", "source": "cioins.co.in"},
-    {"match": ["sbi general"], "email": "gro@sbigeneral.in", "source": "cioins.co.in"},
-    {"match": ["go digit", "godigit", "digit general"], "email": "gro@godigit.com", "source": "cioins.co.in"},
-    {"match": ["acko"], "email": "gro@acko.com", "source": "cioins.co.in"},
-    {"match": ["new india assurance"], "email": "gro.io@newindia.co.in", "source": "cioins.co.in"},
-    {"match": ["united india"], "email": "gro@uiic.co.in", "source": "cioins.co.in"},
-    {"match": ["national insurance"], "email": "griho@nic.co.in", "source": "cioins.co.in"},
-    {"match": ["oriental insurance"], "email": "gro@orientalinsurance.co.in", "source": "cioins.co.in"},
-    {"match": ["galaxy health"], "email": "gro@galaxyhealth.com", "source": "cioins.co.in"},
-    {"match": ["narayana health"], "email": "gro@narayanahealth.insurance", "source": "cioins.co.in"},
-    {"match": ["royal sundaram"], "email": "GRO@royalsundaram.in", "source": "cioins.co.in"},
-    {"match": ["iffco tokio"], "email": "gro@iffcotokio.co.in", "source": "cioins.co.in"},
-    {"match": ["universal sompo"], "email": "gro@universalsompo.com", "source": "cioins.co.in"},
-    {"match": ["cholamandalam", "chola ms"], "email": "gro@cholams.murugappa.com", "source": "cioins.co.in"},
-    {"match": ["liberty general"], "email": "gro@libertyinsurance.in", "source": "cioins.co.in"},
-    {"match": ["generali central", "future generali"], "email": "gcigro@generalicentral.com", "source": "cioins.co.in"}
+    {
+      "match": [
+        "hdfc ergo"
+      ],
+      "email": "grievance@hdfcergo.com",
+      "source": "HDFC ERGO policy wording, Redressal of Grievance clause"
+    },
+    {
+      "match": [
+        "care health"
+      ],
+      "email": "chilegal@careinsurance.com",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "star health"
+      ],
+      "email": "gro@starhealth.in",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "niva bupa",
+        "max bupa"
+      ],
+      "email": "gro@nivabupa.com",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "icici lombard"
+      ],
+      "email": "gro@icicilombard.com",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "aditya birla health"
+      ],
+      "email": "gro.healthinsurance@adityabirlacapital.com",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "bajaj"
+      ],
+      "email": "ggro@bajajgeneral.com",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "tata aig"
+      ],
+      "email": "gro@tataaig.com",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "manipalcigna",
+        "manipal cigna"
+      ],
+      "email": "gro@manipalcigna.com",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "sbi general"
+      ],
+      "email": "gro@sbigeneral.in",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "go digit",
+        "godigit",
+        "digit general"
+      ],
+      "email": "gro@godigit.com",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "acko"
+      ],
+      "email": "gro@acko.com",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "new india assurance"
+      ],
+      "email": "gro.io@newindia.co.in",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "united india"
+      ],
+      "email": "gro@uiic.co.in",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "national insurance"
+      ],
+      "email": "griho@nic.co.in",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "oriental insurance"
+      ],
+      "email": "gro@orientalinsurance.co.in",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "galaxy health"
+      ],
+      "email": "gro@galaxyhealth.com",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "narayana health"
+      ],
+      "email": "gro@narayanahealth.insurance",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "royal sundaram"
+      ],
+      "email": "GRO@royalsundaram.in",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "iffco tokio"
+      ],
+      "email": "gro@iffcotokio.co.in",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "universal sompo"
+      ],
+      "email": "gro@universalsompo.com",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "cholamandalam",
+        "chola ms"
+      ],
+      "email": "gro@cholams.murugappa.com",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "liberty general"
+      ],
+      "email": "gro@libertyinsurance.in",
+      "source": "cioins.co.in"
+    },
+    {
+      "match": [
+        "generali central",
+        "future generali"
+      ],
+      "email": "gcigro@generalicentral.com",
+      "source": "cioins.co.in"
+    }
   ],
   "insurer_domains": [
-    "hdfcergo.com", "careinsurance.com", "nivabupa.com", "starhealth.in", "icicilombard.com",
-    "adityabirlacapital.com", "adityabirlahealth.com", "bajajallianz.com", "bajajgeneralinsurance.com",
-    "tataaig.com", "manipalcigna.com", "godigit.com", "acko.com", "sbigeneral.in",
-    "reliancegeneral.co.in", "indusindinsurance.com", "cholainsurance.com", "futuregenerali.in",
-    "generalicentral.com", "iffcotokio.co.in", "universalsompo.com", "zurichkotak.com", "kotakgeneral.com",
-    "newindia.co.in", "orientalinsurance.org.in", "nationalinsurance.nic.co.in", "uiic.co.in",
-    "galaxyhealth.com", "narayanahealth.insurance", "royalsundaram.in", "libertyinsurance.in",
+    "hdfcergo.com",
+    "careinsurance.com",
+    "nivabupa.com",
+    "starhealth.in",
+    "icicilombard.com",
+    "adityabirlacapital.com",
+    "adityabirlahealth.com",
+    "bajajallianz.com",
+    "bajajgeneralinsurance.com",
+    "tataaig.com",
+    "manipalcigna.com",
+    "godigit.com",
+    "acko.com",
+    "sbigeneral.in",
+    "reliancegeneral.co.in",
+    "indusindinsurance.com",
+    "cholainsurance.com",
+    "futuregenerali.in",
+    "generalicentral.com",
+    "iffcotokio.co.in",
+    "universalsompo.com",
+    "zurichkotak.com",
+    "kotakgeneral.com",
+    "newindia.co.in",
+    "orientalinsurance.org.in",
+    "nationalinsurance.nic.co.in",
+    "uiic.co.in",
+    "galaxyhealth.com",
+    "narayanahealth.insurance",
+    "royalsundaram.in",
+    "libertyinsurance.in",
     "magmainsurance.com"
   ]
 }

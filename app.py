@@ -124,4 +124,4 @@ if result:
 st.divider()
 st.caption("This is general information to help you understand your letter. It is not legal advice and it doesn't "
            "recommend any insurance plan. It is an independent tool and is not linked to any insurer. "
-           "Check the quoted clause in your own policy document before you act. Version 1.7")
+           "Check the quoted clause in your own policy document before you act. Version 1.8")

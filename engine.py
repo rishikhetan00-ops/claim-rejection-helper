@@ -531,6 +531,34 @@ def find_quote(quote, pages):
     return best_page, best_score
 
 
+def add_wait_options(result, facts, dates, plan):
+    """Optional covers can waive or shorten a waiting period. Make sure the customer is told to check for them."""
+    category = facts.get("rejection_category")
+    key = {"pre_existing_waiting": "ped", "specific_waiting": "specific"}.get(category)
+    if not key or facts.get("accident") is True:
+        return result
+    wait = (dates.get("waits") or {}).get(key)
+    if wait and wait.get("done") is True:
+        return result   # the wait is already over, so an option can't change the answer
+    said = " ".join([result.get("deciding_question") or ""] + list(result.get("why") or []) +
+                    list(result.get("next_steps") or [])).lower()
+    if plan and "wait_options" in (plan or {}):
+        options = [o for o in plan["wait_options"] if o.get("affects") in (key, "both")]
+        missing = [o for o in options if o["clause"].lower() not in said]
+        if missing:
+            names = "; ".join(o["text"] for o in missing)
+            result.setdefault("next_steps", []).insert(
+                1 if result.get("next_steps") else 0,
+                f"Check your policy schedule for {names}. If you have it, the waiting period behind this rejection "
+                "may be waived or shorter, and the rejection may be wrong.")
+    elif "optional" not in said and "add-on" not in said:
+        result.setdefault("next_steps", []).insert(
+            1 if result.get("next_steps") else 0,
+            "Check your policy schedule for any optional cover you bought that waives or shortens waiting periods. "
+            "If you have one, the waiting period behind this rejection may be shorter, and the rejection may be wrong.")
+    return result
+
+
 def drop_known(result, facts):
     """Take out 'couldn't check' lines about things the letter already answers."""
     known = []
@@ -541,6 +569,10 @@ def drop_known(result, facts):
     if known:
         result["cannot_check"] = [x for x in result.get("cannot_check") or []
                                   if not any(k in x.lower() for k in known)]
+    if facts.get("prior_continuous_cover_months") == 0:
+        # The letter says there was no earlier insurance, so don't suggest porting it.
+        result["next_steps"] = [x for x in result.get("next_steps") or []
+                                if not re.search(r"\b(port|ported|porting|portability|older (health )?insurance|previous polic|earlier polic)", x, re.I)]
     return result
 
 
@@ -647,6 +679,7 @@ def run(api_key, model, letter_text=None, letter_file=None, letter_mime=None,
 
     progress("Checking every quote against the policy document")
     result = drop_known(result, facts)
+    result = add_wait_options(result, facts, dates, plan)
     result = check_quotes(result, pages)
     if not source:
         result.setdefault("cannot_check", []).insert(0,
