@@ -55,11 +55,23 @@ def fmt(d):
     return d.strftime("%d %B %Y").lstrip("0") if d else "not known"
 
 
-def date_checks(facts, waiting_months=None):
+def wait_status(first_start, admitted, months, prior_months=0):
+    """Where one waiting period stood on the day of admission. done is None when a date is missing."""
+    months = int(months)
+    if first_start and admitted:
+        ends = add_months(first_start, months - prior_months)
+        return {"months": months, "ends": ends, "done": admitted >= ends, "cutoff": None}
+    if admitted:
+        return {"months": months, "ends": None, "done": None, "cutoff": add_months(admitted, -months)}
+    return {"months": months, "ends": None, "done": None, "cutoff": None}
+
+
+def date_checks(facts, waiting_months=None, waits=None):
     """Work out the dates that usually decide a rejection.
 
     facts: the details read from the letter (dict).
-    waiting_months: the waiting period the policy wording gives for this case, if known.
+    waiting_months: the waiting period the letter cites, if any.
+    waits: the waiting periods the policy wording sets, e.g. {"ped": 36, "specific": 24}.
     Returns a dict with plain-language lines and the raw numbers.
     """
     first_start = parse_date(facts.get("first_policy_start"))
@@ -73,7 +85,7 @@ def date_checks(facts, waiting_months=None):
 
     out = {"lines": [], "months_covered": None, "moratorium_done": None,
            "waiting_done": None, "cutoff_first_policy_date": None,
-           "ombudsman_deadline": None, "waiting_ends_on": None}
+           "ombudsman_deadline": None, "waiting_ends_on": None, "waits": {}}
 
     if admitted and first_start:
         months = full_months_between(first_start, admitted) + prior_months
@@ -88,20 +100,39 @@ def date_checks(facts, waiting_months=None):
             out["lines"].append(
                 f"60-month moratorium {'was completed' if months >= 60 else 'is not complete yet'}: "
                 f"it {'ended' if months >= 60 else 'ends'} on {fmt(moratorium_end)}.")
-        if waiting_months:
-            ends = add_months(first_start, int(waiting_months) - prior_months)
-            out["waiting_ends_on"] = ends
-            out["waiting_done"] = admitted >= ends
+
+    # One line per waiting period. Two different waits can apply to one illness.
+    names = {"ped": "pre-existing disease waiting period", "specific": "waiting period for listed illnesses",
+             "letter": "waiting period"}
+    todo = {k: v for k, v in (waits or {}).items() if v}
+    if not todo and waiting_months:
+        todo = {"letter": waiting_months}
+    seen = set()
+    for key, months in todo.items():
+        st = wait_status(first_start, admitted, months, prior_months)
+        out["waits"][key] = st
+        label = names.get(key, "waiting period")
+        if (label, st["months"]) in seen:
+            continue
+        seen.add((label, st["months"]))
+        if st["done"] is not None:
             out["lines"].append(
-                f"{waiting_months}-month waiting period {'was over' if admitted >= ends else 'was still running'} "
-                f"on the day of admission: it {'ended' if admitted >= ends else 'ends'} on {fmt(ends)}.")
-    elif admitted and waiting_months:
-        cutoff = add_months(admitted, -int(waiting_months))
-        out["cutoff_first_policy_date"] = cutoff
-        out["lines"].append(
-            "The letter doesn't say when the first policy started. "
-            f"If continuous cover (including any earlier policy you ported from) began on or before {fmt(cutoff)}, "
-            f"the {waiting_months}-month waiting period was already over on the day of admission.")
+                f"{st['months']}-month {label} {'was over' if st['done'] else 'was still running'} "
+                f"on the day of admission: it {'ended' if st['done'] else 'ends'} on {fmt(st['ends'])}.")
+        elif st["cutoff"]:
+            out["lines"].append(
+                "The letter doesn't say when the first policy started. "
+                f"If continuous cover (including any earlier policy you ported from) began on or before {fmt(st['cutoff'])}, "
+                f"the {st['months']}-month {label} was already over on the day of admission.")
+
+    # The wait the insurer relies on decides waiting_done.
+    category = facts.get("rejection_category")
+    main = (out["waits"].get("ped") if category == "pre_existing_waiting" else
+            out["waits"].get("specific") if category == "specific_waiting" else None) \
+        or out["waits"].get("letter") or next(iter(out["waits"].values()), None)
+    if main:
+        out["waiting_done"], out["waiting_ends_on"] = main["done"], main["ends"]
+        out["cutoff_first_policy_date"] = main["cutoff"]
 
     if letter_date:
         deadline = add_months(letter_date, 12)

@@ -106,12 +106,22 @@ if result:
                     "add it in the optional section above and press Check my letter again.")
         text = engine.as_markdown(result)
         # The coloured box already shows the verdict, so show the rest from "Confidence" on.
-        st.markdown(text[text.index("Confidence:"):])
-        if result.get("needs_message") and result.get("message"):
+        shown = text[text.index("Confidence:"):]
+        m = result.get("message") if result.get("needs_message") else None
+        if m and "### Message to send" in shown:
+            # Show the message in a box that wraps long lines and has a copy button.
+            before, after = shown.split("### Message to send", 1)
+            after = after.split("```", 2)[-1]
+            st.markdown(before)
+            st.markdown(f"### Message to send\n\nTo: {m.get('to', '')}  \nSubject: {m.get('subject', '')}")
+            st.code(m.get("body", ""), language=None, wrap_lines=True)
             st.caption("Use the copy button on the top right of the message box.")
+            st.markdown(after)
+        else:
+            st.markdown(shown)
         st.download_button("Download this answer", text, file_name="claim-answer.md", mime="text/markdown")
 
 st.divider()
 st.caption("This is general information to help you understand your letter. It is not legal advice and it doesn't "
            "recommend any insurance plan. It is an independent tool and is not linked to any insurer. "
-           "Check the quoted clause in your own policy document before you act. Version 1.4")
+           "Check the quoted clause in your own policy document before you act. Version 1.5")

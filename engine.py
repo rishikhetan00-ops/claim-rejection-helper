@@ -124,6 +124,8 @@ Read the rejection letter above and return JSON with exactly these keys. Use nul
  "rejection_reason": string,               // the insurer's reason in one plain sentence
  "condition_blamed": string|null,          // the illness the insurer points to, e.g. "high blood pressure since 2018"
  "waiting_period_cited_months": integer|null,
+ "diagnosed_before_policy": true|false|null, // true if the letter says the illness was diagnosed, treated or declared before the first policy started; false if it says it was first found after; null if it doesn't say
+ "first_diagnosed": "YYYY-MM-DD"|null,      // when the illness was first diagnosed, if the letter says
  "fraud_alleged": true|false,              // true only if the letter itself says fraud
  "clause_cited": string|null,              // clause number the insurer quotes, if any
  "customer_points": [string],              // anything the customer already argued, as the letter reports it
@@ -312,6 +314,8 @@ Decide whether the rejection looks right under this policy wording and the gener
 Never call a rejection unfair unless you can quote the clause that supports the customer. Never call it fair just because the insurer says so.
 Look for clauses that help the customer as well as the one the insurer relies on (moratorium, portability, accident exceptions, optional covers that waive waiting periods, definitions).
 Check the insurer's own numbers against the policy: is the waiting period in the letter the one the policy sets? Is the illness really in the list the insurer names? Does a complication fall under the pre-existing disease clause?
+WAITING PERIODS: check both the pre-existing disease (PED) wait and the policy's list of specified illnesses and procedures (often Excl02), which has its own wait and applies even to an illness that started after the policy. Say which one the insurer relies on, whether this illness is on the specified list, and give both numbers below. Never say a waiting period was served or over unless the calculator line above says so. Months of cover below the waiting period means the wait was still running.
+PRE-EXISTING DISEASE: an illness counts as pre-existing only if it fits the policy's own definition (usually diagnosed, or treated or advised by a doctor, within a set time before the first policy). If the insurer calls it pre-existing and the letter shows no diagnosis or treatment before the first policy, quote that definition and do not take the insurer's word for it. The verdict is then "unclear" unless the specified-illness wait settles it, with the deciding question being what evidence shows the illness existed before the policy. Tell the customer to ask the insurer for the records it relied on, and to collect the first-diagnosis report and a letter from the treating doctor saying when the illness was first found. Put that request for evidence in the message.
 For non-disclosure, the insurer must also show the condition existed before the policy and was asked about. After the 60-month moratorium these don't matter, because the claim can't be contested at all unless fraud is established.
 Only one verdict. If your reasons point both ways, choose "unclear".
 
@@ -319,7 +323,7 @@ QUOTES: copy each quote word for word from the policy text above, 15 to 60 words
 
 WRITING: plain English a 14-year-old can follow. Short sentences. No jargon without explaining it. Address the customer as "you". No em dashes.
 
-MESSAGE: if the customer should write to the insurer, write the complete email so it can be sent as it is. No placeholders, no square brackets. Use only facts you have. Mention the claim number, the plan, the clause numbers and the dates. Polite and firm. Ask for the claim to be reviewed and paid, and ask for a written reply. Sign off with the customer's name from the letter or the extra details, and add the policy number, phone and email only if the extra details give them.
+MESSAGE: if the customer should write to the insurer, write the complete email so it can be sent as it is. No placeholders, no square brackets. Use only facts you have. Mention the claim number, the plan, the clause numbers and the dates. Polite and firm. Ask for the claim to be reviewed and paid, and ask for a written reply. Sign off with the customer's name from the letter or the extra details, and add the policy number, phone and email only if the extra details give them. If no name is known, end with "Yours sincerely," and nothing after it. Never sign as "Customer" or any other made-up name.
 "to" is the grievance team of the company that wrote the letter. Use the grievance contact above if one is given. Otherwise give an email address only if it appears in the letter or the policy text for that same company, and if there is none write the team and company name and add "(the email address is in your policy document and on the insurer's website)". Never invent an address.
 For "unclear", write the message only if it is useful whichever way the missing fact turns out, for example asking the insurer to recheck the waiting period from the start of continuous cover and to state the date they used. If the verdict is "fair", set needs_message to false unless there is still something worth asking.
 
@@ -329,7 +333,11 @@ Return JSON only:
  "headline": string,                 // one sentence, e.g. "This rejection looks wrong. Your policy no longer lets the insurer reject claims for non-disclosure."
  "confidence": "high"|"medium"|"low",
  "why": [string],                    // 2 to 4 short points
- "waiting_months_in_policy": integer|null,  // the waiting period this policy sets for this case, if relevant
+ "waiting_months_in_policy": integer|null,  // the waiting period the insurer's ground relies on, as this policy sets it
+ "ped_wait_months": integer|null,           // the pre-existing disease waiting period this policy sets
+ "on_specific_list": true|false|null,       // is this illness or surgery on the policy's specified illness/procedure list?
+ "specific_wait_months": integer|null,      // the wait for that list, only if the illness is on it
+ "specific_list_item": string|null,         // where it is listed, e.g. "Excl02, gall bladder calculi"
  "clauses": [{{"clause": string, "title": string, "quote": string, "page": integer, "meaning": string}}],
  "deciding_question": string|null,   // only for "unclear": the one question, and what each answer means
  "next_steps": [string],             // in order, each starting with a verb
@@ -340,7 +348,7 @@ Return JSON only:
 """
 
 
-KEY_WORDS = ["moratorium", "pre-existing", "pre existing", "waiting period", "excl0", "exclusion",
+KEY_WORDS = ["specified", "listed conditions", "moratorium", "pre-existing", "pre existing", "waiting period", "excl0", "exclusion",
              "portability", "disclosure", "misrepresentation", "definition", "grievance", "ombudsman",
              "complication", "optional cover", "accident"]
 
@@ -388,23 +396,106 @@ def decide(brain, facts, pages, dates, plan, extra, correction="", urls=None):
     return brain.ask_json(prompt, read_urls=bool(urls) and not pages)
 
 
+def policy_waits(facts, result):
+    """The waiting periods to check, from the AI's reading of the policy, with the letter's number as a fallback."""
+    waits = {}
+    ped = result.get("ped_wait_months")
+    spec = result.get("specific_wait_months") if result.get("on_specific_list") else None
+    cited = result.get("waiting_months_in_policy") or facts.get("waiting_period_cited_months")
+    category = facts.get("rejection_category")
+    if category == "pre_existing_waiting":
+        ped = ped or cited
+    elif category == "specific_waiting":
+        spec = spec or cited
+    for key, value in (("ped", ped), ("specific", spec)):
+        try:
+            if value:
+                waits[key] = int(value)
+        except (TypeError, ValueError):
+            pass
+    return waits
+
+
 def rule_problems(facts, dates, result):
     """Plain-Python checks on the AI's verdict. Returns what is wrong, or an empty string."""
     problems = []
     category = facts.get("rejection_category")
+    verdict = result.get("verdict")
+    waits = dates.get("waits") or {}
+    ped, spec = waits.get("ped"), waits.get("specific")
+    accident = facts.get("accident") is True
     if (category in ("pre_existing_waiting", "specific_waiting", "initial_waiting", "non_disclosure")
-            and not parse_date(facts.get("first_policy_start")) and result.get("verdict") != "unclear"):
+            and not parse_date(facts.get("first_policy_start")) and verdict != "unclear"):
         problems.append("The letter doesn't give the first policy start date, and this kind of rejection turns on it. "
                         "The verdict must be \"unclear\", with the cut-off date from the calculator as the deciding question.")
     if (category == "non_disclosure" and dates.get("moratorium_done") and not facts.get("fraud_alleged")
-            and facts.get("sum_insured_increased") is not True and result.get("verdict") != "unfair"):
+            and facts.get("sum_insured_increased") is not True and verdict != "unfair"):
         problems.append("The calculator shows the 60-month moratorium was complete on the day of admission and the letter "
                         "alleges no fraud, so a rejection for non-disclosure looks unfair. Quote the moratorium clause.")
-    if (category in ("pre_existing_waiting", "specific_waiting") and dates.get("waiting_done") is True
-            and result.get("verdict") == "fair"):
-        problems.append("The calculator shows the waiting period was already over on the day of admission, "
-                        "so the rejection can't be fair on that ground.")
+    if accident and category in ("pre_existing_waiting", "specific_waiting", "initial_waiting") and verdict == "fair":
+        problems.append("The letter says the treatment was needed because of an accident. Waiting periods usually don't "
+                        "apply to accidents, so check the accident exception before calling the rejection fair.")
+    if category in ("pre_existing_waiting", "specific_waiting") and not accident:
+        # A wait that applies whether or not the illness was pre-existing, and is still running, settles it.
+        spec_running = spec is not None and spec["done"] is False
+        if category == "specific_waiting" and spec_running and verdict == "unfair":
+            problems.append(f"The calculator shows the {spec['months']}-month waiting period for listed illnesses was "
+                            f"still running on the day of admission (it ends on {fmt(spec['ends'])}). "
+                            "The rejection can't be called unfair on the dates.")
+        if category == "pre_existing_waiting" and ped is not None and ped["done"] is False:
+            if spec_running:
+                if verdict == "unfair":
+                    problems.append(f"The {spec['months']}-month wait for listed illnesses was still running, and it applies "
+                                    "even if the illness began after the policy. The rejection can't be called unfair.")
+            elif facts.get("diagnosed_before_policy") is True:
+                if verdict == "unfair":
+                    problems.append(f"The calculator shows the {ped['months']}-month pre-existing disease wait was still "
+                                    f"running on the day of admission (it ends on {fmt(ped['ends'])}), and the letter says "
+                                    "the illness was known before the policy. Never say the wait was served.")
+            elif verdict != "unclear":
+                problems.append(f"The calculator shows the {ped['months']}-month pre-existing disease wait was still running "
+                                f"(it ends on {fmt(ped['ends'])}), so the wait was not served. But the letter shows no "
+                                "diagnosis or treatment before the policy started, so whether the illness was pre-existing "
+                                "at all decides it. The verdict must be \"unclear\": ask what evidence shows it existed "
+                                "before the policy, quote the policy's definition of pre-existing disease, and make the "
+                                "message ask the insurer for that evidence.")
+        relevant = [w for w in (ped if category == "pre_existing_waiting" else None, spec) if w]
+        if relevant and all(w["done"] is True for w in relevant) and verdict == "fair":
+            problems.append("The calculator shows every waiting period that applies was already over on the day of "
+                            "admission, so the rejection can't be fair on that ground.")
     return " ".join(problems)
+
+
+def make_safe(result, facts, dates, problems):
+    """The AI broke a date rule twice. Don't show a verdict that contradicts the calculator."""
+    result["verdict"] = "unclear"
+    result["confidence"] = "low"
+    result["headline"] = ("I can't give a safe verdict on this one, because the dates and my reading of the policy "
+                          "disagree. Check the points below with the insurer before you decide.")
+    result["why"] = [problems] + [w for w in result.get("why") or [] if not re.search(
+        r"\b(served|already over|completed the|wait(ing period)? (was|is|has) (over|ended|finished))\b", w, re.I)]
+    result["needs_message"], result["message"] = False, None
+    result.setdefault("next_steps", []).insert(
+        0, "Write to the insurer's grievance team and ask which clause and which dates they used to reject the claim.")
+    return result
+
+
+def apply_caps(result, facts):
+    """Confidence rules the AI can't overrule."""
+    order = ["low", "medium", "high"]
+    cap = "high"
+    if result.get("verdict") == "unclear":
+        cap = "medium"
+    if facts.get("rejection_category") in ("pre_existing_waiting", "non_disclosure") \
+            and facts.get("diagnosed_before_policy") is not True and not (
+                facts.get("rejection_category") == "non_disclosure" and result.get("verdict") == "unfair"):
+        cap = "medium"   # the outcome rests on medical records the letter doesn't show
+    if order.index(result.get("confidence") or "low") > order.index(cap):
+        result["confidence"] = cap
+    m = result.get("message") or {}
+    if m.get("body"):
+        m["body"] = re.sub(r"\n\s*(the )?customer\s*$", "", m["body"].rstrip(), flags=re.I)
+    return result
 
 
 # ---------------------------------------------------------------- 6. check the quotes
@@ -522,21 +613,23 @@ def run(api_key, model, letter_text=None, letter_file=None, letter_mime=None,
     dates = date_checks(facts, waiting)
     result = decide(brain, facts, pages, dates, plan, extra, urls=urls)
 
-    # If the policy sets a different waiting period from the letter, redo the dates with the policy's number.
-    policy_wait = result.get("waiting_months_in_policy")
-    if policy_wait and policy_wait != waiting:
-        dates = date_checks(facts, policy_wait)
+    # Redo the dates with the waiting periods the policy itself sets (PED and the specified-illness list).
+    waits = policy_waits(facts, result)
+    if waits:
+        dates = date_checks(facts, waiting, waits)
 
     # Plain-Python checks. If the AI's verdict breaks one, it gets one chance to fix its whole answer.
     problems = rule_problems(facts, dates, result)
     if problems:
         progress("Double-checking the verdict against the dates")
         result = decide(brain, facts, pages, dates, plan, extra, correction=problems, urls=urls)
-        if rule_problems(facts, dates, result):
-            result["confidence"] = "low"
-            result.setdefault("cannot_check", []).append(
-                "My date check and my reading of the policy disagree on this one, so treat the verdict with care: "
-                + problems)
+        waits = policy_waits(facts, result) or waits
+        if waits:
+            dates = date_checks(facts, waiting, waits)
+        still = rule_problems(facts, dates, result)
+        if still:
+            result = make_safe(result, facts, dates, still)
+    result = apply_caps(result, facts)
 
     # Is the public document the same version as the customer's policy?
     doc_uin, letter_uin = uin_in(pages) if pages else None, (facts.get("policy_uin") or "").replace(" ", "")
@@ -606,7 +699,7 @@ def as_markdown(r):
     lines += ["", "### What to do next"] + [f"{i}. {s}" for i, s in enumerate(r.get("next_steps") or [], 1)]
     m = r.get("message")
     if r.get("needs_message") and m:
-        lines += ["", "### Message to send", f"To: {m.get('to', '')}", f"Subject: {m.get('subject', '')}",
+        lines += ["", "### Message to send", f"To: {m.get('to', '')}  ", f"Subject: {m.get('subject', '')}",
                   "", "```", m.get("body", ""), "```"]
     if r.get("cannot_check"):
         lines += ["", "### What I couldn't check"] + [f"- {c}" for c in r["cannot_check"]]
