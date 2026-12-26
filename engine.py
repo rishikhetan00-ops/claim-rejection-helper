@@ -108,7 +108,7 @@ Read the rejection letter above and return JSON with exactly these keys. Use nul
  "policy_number": string|null,
  "letter_date": "YYYY-MM-DD"|null,
  "sum_insured": string|null,
- "sum_insured_increased": true|false|null, // true only if the letter says the sum insured went up after the first policy
+ "sum_insured_increased": true|false|null, // true if the letter says the sum insured went up after the first policy, false if it says it is unchanged
  "first_policy_start": "YYYY-MM-DD"|null,  // start of the FIRST policy, not the current one
  "renewed_without_break": true|false|null,
  "prior_continuous_cover_months": integer|null, // earlier continuous cover with another insurer, if stated
@@ -335,7 +335,7 @@ Return JSON only:
  "next_steps": [string],             // in order, each starting with a verb
  "needs_message": true|false,
  "message": {{"to": string, "subject": string, "body": string}}|null,
- "cannot_check": [string]            // things the tool could not confirm
+ "cannot_check": [string]            // things the tool could not confirm; never list something the letter already states
 }}
 """
 
