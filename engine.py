@@ -111,7 +111,7 @@ Read the rejection letter above and return JSON with exactly these keys. Use nul
  "sum_insured_increased": true|false|null, // true if the letter says the sum insured went up after the first policy, false if it says it is unchanged
  "first_policy_start": "YYYY-MM-DD"|null,  // start of the FIRST policy, not the current one
  "renewed_without_break": true|false|null,
- "prior_continuous_cover_months": integer|null, // earlier continuous cover with another insurer, if stated
+ "prior_continuous_cover_months": integer|null, // earlier continuous cover with another insurer; 0 if the letter says there was none
  "current_period_start": "YYYY-MM-DD"|null,
  "current_period_end": "YYYY-MM-DD"|null,
  "admission_date": "YYYY-MM-DD"|null,
@@ -433,6 +433,19 @@ def find_quote(quote, pages):
     return best_page, best_score
 
 
+def drop_known(result, facts):
+    """Take out 'couldn't check' lines about things the letter already answers."""
+    known = []
+    if facts.get("prior_continuous_cover_months") == 0:
+        known += ["prior", "previous", "earlier insur", "another insurer", "ported", "portab"]
+    if facts.get("sum_insured_increased") is False:
+        known += ["sum insured"]
+    if known:
+        result["cannot_check"] = [x for x in result.get("cannot_check") or []
+                                  if not any(k in x.lower() for k in known)]
+    return result
+
+
 def check_quotes(result, pages):
     """Keep only quotes that really are in the PDF, with the page number taken from the PDF."""
     if not pages:
@@ -528,6 +541,7 @@ def run(api_key, model, letter_text=None, letter_file=None, letter_mime=None,
             "The clause numbers or wording in your own version may differ slightly.")
 
     progress("Checking every quote against the policy document")
+    result = drop_known(result, facts)
     result = check_quotes(result, pages)
     if not source:
         result.setdefault("cannot_check", []).insert(0,
