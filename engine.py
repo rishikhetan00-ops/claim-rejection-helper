@@ -410,6 +410,8 @@ def policy_waits(facts, result):
         ped = ped or cited
     elif category == "specific_waiting":
         spec = spec or cited
+    if category == "specific_waiting":
+        ped = None  # the pre-existing wait isn't the insurer's ground here, so its date would only confuse
     for key, value in (("ped", ped), ("specific", spec)):
         try:
             if value:
